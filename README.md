@@ -35,6 +35,8 @@ The project is designed to provide a simple, customizable photo-backup workflow 
 - 🔄 Supports automation through Apple Shortcuts
 - 🗂️ Organizes backed-up photos into a dedicated Telegram Backup album/folder
 - 🚫 Prevents previously processed photos from being uploaded repeatedly
+- 🗓️ Posts a header before each batch with the photo count and date range (e.g. `01 Dec 2026 → 09 Dec 2026`)
+- ⏱️ Throttles uploads (with random jitter) to stay within Telegram rate limits
 - 🤖 Uses the Telegram Bot API for uploads
 - 📱 Runs using Apple's built-in Shortcuts application
 - ⚙️ Configurable with your own Telegram Bot and Telegram group
@@ -335,6 +337,38 @@ Example of what it should look like after you paste your details:
 BOT_TOKEN = 123456789:ABCDefghIJKLmnopQRSTuvwxYZ12345
 GROUP_ID = -1001234567890
 ```
+
+> [!IMPORTANT]
+> The bot token and group ID appear in **two** **Get Contents of URL** steps. Replace the placeholders in both:
+>
+> | Step | URL | Placeholders |
+> |------|-----|--------------|
+> | Date range header | `https://api.telegram.org/bot<HTTP API>/sendMessage` | `<HTTP API>` in the URL, `<group id>` in `chat_id` |
+> | Photo upload | `https://api.telegram.org/bot<HTTP API>/sendDocument` | `<HTTP API>` in the URL, `<group id>` in `chat_id` |
+>
+> If you only fill in the upload step, photos still back up but the header message is not sent.
+
+### Optional settings
+
+At the top of the Shortcut, under **THROTTLE SETTINGS**:
+
+| Setting | Default | What it does |
+|---------|---------|--------------|
+| `files-per-minute` | `10` | Maximum photos sent per minute. Set `0` to turn throttling off. |
+| `jitter-seconds` | `3` | Random extra wait (0 to this many seconds) after each photo. Set `0` to turn jitter off. |
+
+### Date range header
+
+Before each batch, the Shortcut posts a message to the group:
+
+```text
+📸 Backup: 11 photos
+🗓 01 Dec 2026 → 09 Dec 2026
+```
+
+- The Shortcut uploads up to 11 photos per batch and then runs itself again for the next batch, so a large backup produces one header per batch.
+- If every photo in a batch was taken on the same day, a single date is shown.
+- Month names follow your iPhone's language settings.
 
 
 # 📱 Requirements
